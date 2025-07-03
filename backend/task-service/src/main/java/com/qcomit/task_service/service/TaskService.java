@@ -9,7 +9,6 @@ public interface TaskService {
     List<TaskDTO> getAllTasks();
     TaskDTO getTaskById(Long id);
     TaskDTO createTask(TaskDTO taskDTO);
-    TaskDTO updateTask(Long id, Task taskDTO);
-
+    TaskDTO updateTask(Long id, TaskDTO taskDTO);
     void deleteTask(Long id);
 }
