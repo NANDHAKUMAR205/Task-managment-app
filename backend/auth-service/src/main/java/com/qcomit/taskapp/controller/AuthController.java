@@ -2,6 +2,8 @@ package com.qcomit.taskapp.controller;
 
 import com.qcomit.taskapp.dto.AuthRequest;
 import com.qcomit.taskapp.dto.AuthResponse;
+import com.qcomit.taskapp.entity.User;
+import com.qcomit.taskapp.repository.UserRepository;
 import com.qcomit.taskapp.security.JwtUtil;
 import com.qcomit.taskapp.security.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +12,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/auth")
@@ -30,19 +37,68 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-        try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
+
+        Optional<User> userOpt = userRepository.findByUsername(authRequest.getUsername());
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+
+            boolean matches = passwordEncoder.matches(authRequest.getPassword(), user.getPassword());
+            System.out.println("Password matches: " + matches);
+
+            try {
+                UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
+                System.out.println("✓ UserDetails loaded successfully");
+
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            userRepository.findAll().forEach(u ->
+                    System.out.println("  - '" + u.getUsername() + "' (length: " + u.getUsername().length() + ")")
             );
-        } catch (BadCredentialsException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password", e);
         }
 
-        final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
-        final String jwt = jwtUtil.generateToken(userDetails.getUsername());
+        try {
 
-        return ResponseEntity.ok(new AuthResponse(jwt));
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            authRequest.getUsername(),
+                            authRequest.getPassword()
+                    )
+            );
+
+            final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
+            final String jwt = jwtUtil.generateToken(userDetails.getUsername());
+
+            return ResponseEntity.ok(new AuthResponse(jwt));
+
+        } catch (BadCredentialsException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials", e);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Login failed", e);
+        }
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> registerUser(@RequestBody AuthRequest request) {
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+
+        User newUser = new User();
+        newUser.setUsername(request.getUsername());
+        newUser.setPassword(encodedPassword);
+
+        userRepository.save(newUser);
+
+        return ResponseEntity.ok("User registered successfully");
+    }
+
 }

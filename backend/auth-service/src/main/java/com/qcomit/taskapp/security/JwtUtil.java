@@ -9,7 +9,7 @@ import java.util.Date;
 
 @Component
 public class JwtUtil {
-    private final String secret = "mysecret";
+    private final String secret = "mySecretKeyThatIsLongEnoughForHS256AlgorithmToWorkProperly";
 
     public String generateToken(String username) {
         return Jwts.builder()
