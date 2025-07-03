@@ -30,7 +30,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/employees/**").authenticated()
+                        .requestMatchers("/employees/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
