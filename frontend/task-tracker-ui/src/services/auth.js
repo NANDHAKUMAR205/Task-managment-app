@@ -31,6 +31,7 @@ const authHeader = () => {
         return {};
     }
 };
+console.log(authHeader());
 
 export default {
     login,

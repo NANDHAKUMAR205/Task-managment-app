@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import auth from '../services/auth';
+import auth from '../services/auth.js';
 
 function Login({ setIsLoggedIn }) {
     const [username, setUsername] = useState('');
@@ -28,7 +28,7 @@ function Login({ setIsLoggedIn }) {
             if (data?.token) {
                 localStorage.setItem('user', JSON.stringify(data));
                 setIsLoggedIn(true);
-                navigate('/');
+                navigate('/employees');
                 console.log("Successfully logged in")
             }
         } catch (err) {

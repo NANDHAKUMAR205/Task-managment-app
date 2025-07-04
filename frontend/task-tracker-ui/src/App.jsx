@@ -3,6 +3,8 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Login from "./components/Login.jsx";
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import {useState} from "react";
+import EmployeeForm from "./components/EmployeeForm.jsx";
+import EmployeeList from "./components/EmployeeList.jsx";
 function App() {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -12,6 +14,9 @@ function App() {
                 <div className="App">
                     <Routes>
                         <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
+                        <Route path="/employees" element={<EmployeeList />} />
+                        <Route path="/employees/new" element={<EmployeeForm />} />
+                        <Route path="/employees/edit/:id" element={<EmployeeForm />} />
                     </Routes>
                 </div>
             </Router>
