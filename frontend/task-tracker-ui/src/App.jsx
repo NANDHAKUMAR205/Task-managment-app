@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import {useState} from "react";
 import EmployeeForm from "./components/EmployeeForm.jsx";
 import EmployeeList from "./components/EmployeeList.jsx";
+import TaskList from "./components/TaskList.jsx";
 function App() {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -17,6 +18,7 @@ function App() {
                         <Route path="/employees" element={<EmployeeList />} />
                         <Route path="/employees/new" element={<EmployeeForm />} />
                         <Route path="/employees/edit/:id" element={<EmployeeForm />} />
+                        <Route path="/tasks" element={<TaskList />} />
                     </Routes>
                 </div>
             </Router>
