@@ -17,6 +17,7 @@ const register = async (username, password) => {
 
 const logout = () => {
     localStorage.removeItem('user');
+    window.dispatchEvent(new Event('logout'));
 };
 
 const getCurrentUser = () => {

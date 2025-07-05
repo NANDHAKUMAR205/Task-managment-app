@@ -33,7 +33,7 @@ function Login({ setIsLoggedIn }) {
             if (data?.token) {
                 localStorage.setItem('user', JSON.stringify(data));
                 setIsLoggedIn(true);
-                navigate('/employees');
+                navigate('/');
                 console.log("Successfully logged in")
             }
         } catch (err) {
