@@ -14,16 +14,11 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
-
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -45,30 +40,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-
-        Optional<User> userOpt = userRepository.findByUsername(authRequest.getUsername());
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-
-            boolean matches = passwordEncoder.matches(authRequest.getPassword(), user.getPassword());
-            System.out.println("Password matches: " + matches);
-
-            try {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
-                System.out.println("✓ UserDetails loaded successfully");
-
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        } else {
-            userRepository.findAll().forEach(u ->
-                    System.out.println("  - '" + u.getUsername() + "' (length: " + u.getUsername().length() + ")")
-            );
-        }
-
         try {
-
-            Authentication authentication = authenticationManager.authenticate(
+            authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             authRequest.getUsername(),
                             authRequest.getPassword()
