@@ -81,7 +81,6 @@ function TaskList() {
 
     const navigateToNew = () => {
         navigate('/tasks/new')
-        alert('Navigate to create new task');
     };
 
     if (loading) return <div>Loading...</div>;
