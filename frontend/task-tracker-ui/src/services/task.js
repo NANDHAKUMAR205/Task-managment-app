@@ -1,7 +1,7 @@
 import axios from 'axios';
 import auth from './auth';
 
-const API_URL = 'http://localhost:8083/tasks';
+const API_URL = import.meta.env.VITE_TASK_API_URL;
 
 const getAllTasks = () => {
     return axios.get(API_URL, { headers: auth.authHeader() });
