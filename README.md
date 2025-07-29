@@ -114,8 +114,8 @@ docker start postgres-db
 1. Connect to your PostgreSQL instance:
     - Host: `localhost`
     - Port: `5432`
-    - Username: `postgres`
-    - Password: `mili1234`
+    - Username: `your_username`
+    - Password: `your_password`
 
 2. Create the required databases:
    ```sql
